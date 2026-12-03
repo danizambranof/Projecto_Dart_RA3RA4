@@ -41,10 +41,11 @@ void main() {
     });
 
     test('#3. getDiscountRate should return correct rates', () {
-      expect(getDiscountRate(0), AppConstants.noDiscountRate);
-      expect(getDiscountRate(2), AppConstants.discountTier2Rate);
-      expect(getDiscountRate(4), AppConstants.discountTier4Rate);
-      expect(getDiscountRate(10), AppConstants.discountTier4Rate);
+      expect(getDiscountRate(0, 0.0), AppConstants.noDiscountRate);
+      expect(getDiscountRate(2, 500.0), AppConstants.discountTier2Rate);
+      expect(getDiscountRate(4, 500.0), AppConstants.discountTier4Rate);
+      expect(getDiscountRate(4, 1000.0), AppConstants.discountPremiumRate);
+      expect(getDiscountRate(10, 1500.0), AppConstants.discountPremiumRate);
     });
 
     test('#4. calculateDiscountAmount should compute discount correctly', () {
@@ -117,7 +118,7 @@ void main() {
         ),
       ];
       final subtotal = calculateSubtotal(cart);
-      final discountRate = getDiscountRate(cart.length);
+      final discountRate = getDiscountRate(cart.length, subtotal);
       final discountAmount = calculateDiscountAmount(subtotal, discountRate);
       final finalTotal = calculateFinalTotal(subtotal, discountAmount);
 
@@ -150,13 +151,13 @@ void main() {
         ),
       ];
       final subtotal = calculateSubtotal(catalog);
-      final discountRate = getDiscountRate(catalog.length);
+      final discountRate = getDiscountRate(catalog.length, subtotal);
       final discountAmount = calculateDiscountAmount(subtotal, discountRate);
       final finalTotal = calculateFinalTotal(subtotal, discountAmount);
 
       expect(subtotal, closeTo(1614.39, 0.01));
-      expect(discountRate, AppConstants.discountTier4Rate);
-      expect(finalTotal, closeTo(1291.51, 0.01));
+      expect(discountRate, AppConstants.discountPremiumRate);
+      expect(finalTotal, closeTo(1130.07, 0.01));
     });
 
     test('#10. should calculate 1-item purchase with no discount', () {
@@ -168,7 +169,7 @@ void main() {
         ),
       ];
       final subtotal = calculateSubtotal(cart);
-      final discountRate = getDiscountRate(cart.length);
+      final discountRate = getDiscountRate(cart.length, subtotal);
       final discountAmount = calculateDiscountAmount(subtotal, discountRate);
       final finalTotal = calculateFinalTotal(subtotal, discountAmount);
 
